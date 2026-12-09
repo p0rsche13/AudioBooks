@@ -54,7 +54,8 @@ Packages `service/`, `download/`, `broadcasts/`, `sync/`, `update/` under `app/s
 ## State
 
 - **Player:** prefs file `STORAGE` (checkpoints, `KEY_LAST_PLAYED`, `speed`; synchronous `commit` on stop/destroy).
-  Legacy title/seconds → Room `audio` (`AudioDBModel`); learned chapter lengths → `AudioListDBModel.learnTime`;
+  Legacy title/seconds → Room `audio` (`AudioDBModel`), read back for resume only when a book has no checkpoint
+  (`BookPresenter.legacyPoint` → `Checkpoint.fromLegacy`: after a backup restore); learned chapter lengths → `AudioListDBModel.learnTime`;
   bookmarks → Room `bookmarkDao`. Default prefs: `rewind_back`, `seekToPausePref`, `bufferSize`, `seek_step*`,
   `flip_pause`, `skip_silence*`.
 - **Checkpoint format:** `2|chapter|ms|at|url` (v1 still parsed); `equals` ignores `at`; the index is always the

@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.Test;
@@ -85,5 +86,24 @@ public class CheckpointTest {
         Map<String, Object> prefs = new HashMap<>();
         prefs.put(Checkpoint.key(BOOK), new Checkpoint("https://other.example/book", 1, 2_000).serialize());
         assertNull(Checkpoint.read(prefs, BOOK));
+    }
+
+    @Test
+    public void fromLegacy_findsTheChapterByItsTitleAndTheSecondsInIt() {
+        Checkpoint place = Checkpoint.fromLegacy(BOOK, Arrays.asList("01", "02", "03"), "02", 75);
+        assertEquals(new Checkpoint(BOOK, 1, 75_000L), place);
+        assertEquals(0, place.at); // reached at an unknown time: a cloud sync's dated place wins over it
+    }
+
+    @Test
+    public void fromLegacy_isNullWithoutTheTitleInTheList() {
+        assertNull(Checkpoint.fromLegacy(BOOK, Arrays.asList("01", "02"), "07", 75));
+        assertNull(Checkpoint.fromLegacy(BOOK, Arrays.asList("01", ""), "", 75));
+        assertNull(Checkpoint.fromLegacy(BOOK, Arrays.asList("01", "02"), null, 75));
+    }
+
+    @Test
+    public void fromLegacy_takesTheFirstOfRepeatedTitlesAndNoNegativeTime() {
+        assertEquals(new Checkpoint(BOOK, 0, 0L), Checkpoint.fromLegacy(BOOK, Arrays.asList("x", "x"), "x", -3));
     }
 }

@@ -467,12 +467,27 @@ public class BookPresenter extends MvpPresenter<Activity> implements ActivityPre
         }
     }
 
+    /** The legacy place (the book lists' chapter title and seconds) in the loaded chapter list, or null. */
+    @Nullable
+    private Checkpoint legacyPoint(@NonNull String url) {
+        if (mAudioDBModel == null || !mAudioDBModel.isset(url)) {
+            return null;
+        }
+        List<String> titles = new ArrayList<>(mAudioPOJO.size());
+        for (AudioPOJO chapter : mAudioPOJO) {
+            titles.add(chapter.getName());
+        }
+        return Checkpoint.fromLegacy(url, titles, mAudioDBModel.getName(url), mAudioDBModel.getTime(url));
+    }
+
     /** Where to resume this book: its checkpoint, mapped onto the loaded (possibly offline) chapter list. */
     private Checkpoint resumePoint() {
         String url = mBookPOJO.getUrl();
         Checkpoint saved = new StorageUtil(mContext.getApplicationContext()).loadCheckpoint(url);
         if (saved == null) {
-            return new Checkpoint(url, 0, 0);
+            //none, as after restoring a backup (it carries the legacy place only): that place in the loaded list
+            Checkpoint legacy = legacyPoint(url);
+            return legacy != null ? legacy : new Checkpoint(url, 0, 0);
         }
         if (mOrdinals == null) {
             return saved.clampTo(mAudioPOJO.size());

@@ -53,7 +53,8 @@ model → `BooksDBAbstract.getDatabase()` → DAO.
 5. **Backup and restore.** `fragment/SettingsFragment.performBackupToStream` → `createBackup` → Gson →
    `AudioBook_backup_<date>.json`. It exports six collections (favourites, history, saved, legacy audio positions,
    chapter rows, favourite people) and reports skipped unreadable rows. **It omits bookmarks and the `STORAGE`
-   checkpoints** (the exact place in a book) — never promise that a restore brings those back. `restore` →
+   checkpoints** — never promise that a restore brings those back; the legacy audio positions it carries (chapter
+   title and seconds) are where a restored book resumes (`BookPresenter.legacyPoint`) until it is played again. `restore` →
    `BackupPOJO.parse` validates everything first → one `runInTransaction` → `FavoritePeople.reload()`. A collection
    that is absent or null leaves its table alone; an empty array clears it; unversioned v1 input needs a recognised
    collection.

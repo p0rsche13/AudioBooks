@@ -2,13 +2,14 @@ package com.fanok.audiobooks.service;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import java.util.List;
 import java.util.Map;
 
 /**
  * Where a book was left: the chapter by its position in the book's chapter list, and the offset in it.
  * Immutable, so a snapshot taken on the player thread can be written later without reading service fields.
- * Resume reads only this record; the legacy chapter-title and seconds fields are written for compatibility
- * and never read back for resume.
+ * Resume reads this record; the legacy chapter-title and seconds fields (the book lists' place) are read back only
+ * for a book that has none, as after restoring a backup, which carries them and no checkpoints ({@link #fromLegacy}).
  */
 public final class Checkpoint {
 
@@ -42,6 +43,21 @@ public final class Checkpoint {
         this.chapterIndex = Math.max(0, chapterIndex);
         this.positionMs = Math.max(0, positionMs);
         this.at = Math.max(0, at);
+    }
+
+    /**
+     * The place from the legacy fields, for a book without a checkpoint: the first chapter titled {@code title} in
+     * {@code titles} (the loaded list), {@code seconds} into it. Null when no chapter has that title (or it is empty):
+     * then the book starts from the beginning, as before.
+     */
+    @Nullable
+    public static Checkpoint fromLegacy(@NonNull String bookUrl, @NonNull List<String> titles, @Nullable String title,
+            int seconds) {
+        if (title == null || title.isEmpty()) {
+            return null;
+        }
+        int index = titles.indexOf(title);
+        return index < 0 ? null : new Checkpoint(bookUrl, index, Math.max(0, seconds) * 1000L, 0);
     }
 
     /** Preference key of the checkpoint of {@code bookUrl}. */
