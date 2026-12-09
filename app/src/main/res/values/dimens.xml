@@ -89,11 +89,10 @@
     <dimen name="player_play_plate_open">56dp</dimen>
     <!-- the portrait player's play button (layout/player.xml) and the row it sits in -->
     <dimen name="player_big_play">104dp</dimen>
-    <!-- «Режим авто» (layout/activity_car_mode.xml): the play button, half of it (the cover ends at its middle) and
-         the height of the rewind and forward targets -->
+    <!-- «Режим авто» (layout/activity_car_mode.xml): the play button and the height of the rewind and forward
+         targets -->
     <dimen name="car_play">148dp</dimen>
-    <dimen name="car_play_half">74dp</dimen>
-    <dimen name="car_seek_zones">150dp</dimen>
+    <dimen name="car_seek_zones">110dp</dimen>
 
     <!-- the cover with the player (dialog_cover_player): the chapter and the line under it, the spectrum meter, the
          buttons' row, the padding that leaves a side button its glyph, the play plate and its glyph's padding -->

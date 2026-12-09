@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- «Режим авто» (CarModeActivity): close, the book's title and the speed (a tap moves to the next one); the cover with
-     a big play button over it; the time left in the chapter; the chapter's and the whole book's progress; previous
+<!-- «Режим авто» (CarModeActivity): close, the book's title and the speed (a tap moves to the next one); the cover, a
+     big play button under it; the time left in the chapter; the chapter's and the whole book's progress; previous
      chapter, the chapter list, next chapter; and two large targets, rewind and forward. Landscape: layout-land. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -57,8 +57,8 @@
             tools:text="2×" />
     </LinearLayout>
 
-    <!-- the cover as large as fits above the play button's middle; 2:3 as the app's covers, else the loaded cover's
-         own shape (CarModeActivity.fitCover) -->
+    <!-- the cover as large as the room leaves, whole; 2:3 as the app's covers, else the loaded cover's own shape
+         (CarModeActivity.fitCover) -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -69,32 +69,31 @@
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:layout_marginTop="8dp"
-            android:layout_marginBottom="@dimen/car_play_half"
             android:importantForAccessibility="no"
             android:scaleType="centerCrop"
-            app:layout_constraintBottom_toBottomOf="@id/play"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintDimensionRatio="2:3"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintWidth_max="260dp"
             app:shapeAppearanceOverlay="@style/CarModeCover" />
-
-        <ImageButton
-            android:id="@+id/play"
-            android:layout_width="@dimen/car_play"
-            android:layout_height="@dimen/car_play"
-            android:background="@drawable/car_play"
-            android:contentDescription="@string/play"
-            android:elevation="6dp"
-            android:padding="36dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_play"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:tint="?attr/carPlayGlyph" />
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- under the cover, not over it -->
+    <ImageButton
+        android:id="@+id/play"
+        android:layout_width="@dimen/car_play"
+        android:layout_height="@dimen/car_play"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/car_play"
+        android:contentDescription="@string/play"
+        android:elevation="6dp"
+        android:padding="36dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_play"
+        app:tint="?attr/carPlayGlyph" />
 
     <TextView
         android:id="@+id/remaining"
@@ -234,8 +233,8 @@
 
             <ImageView
                 android:id="@+id/rewindIcon"
-                android:layout_width="80dp"
-                android:layout_height="80dp"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
                 android:scaleType="fitCenter"
@@ -255,8 +254,8 @@
 
             <ImageView
                 android:id="@+id/forwardIcon"
-                android:layout_width="80dp"
-                android:layout_height="80dp"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
                 android:scaleType="fitCenter"
