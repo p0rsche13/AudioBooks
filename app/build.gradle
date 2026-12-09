@@ -80,6 +80,12 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig keystorePropertiesFile.exists() ? signingConfigs.release : null
         }
+        // a debug build is another app beside the release one (its debug key could not update it): its own id, name
+        // and search suggestion authority (the one in defaultConfig is reckoned before the suffix)
+        debug {
+            applicationIdSuffix ".mod"
+            resValue "string", "suggestion_authority", "com.fanok.books.mod.MySuggestionProvider"
+        }
     }
     compileOptions {
         coreLibraryDesugaringEnabled true

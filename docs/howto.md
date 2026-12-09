@@ -207,6 +207,7 @@ Check the setup with `java -version` (17.x), `./gradlew --version`, and `adb ver
 Notes:
 
 - **Debug signing:** debug builds use the per-machine key in `~/.android/debug.keystore`, created automatically. A debug build from another machine cannot update yours; uninstall first.
+- **Debug id:** a debug build is `com.fanok.books.mod` («Аудиокниги mod»), so it installs beside the release app instead of failing to update it; `run-as` and `set-debug-app` below take that id for a debug build.
 - **Database changes:** when you change a Room entity, increase the database version, add a migration, and commit the newly exported JSON from `app/schemas/`. The instrumentation `MigrationTest` validates migrations against those files.
 - **Dependency problems:** retry with `--stacktrace` or `--info`, or use `dependencyInsight`, and check that Google Maven, Maven Central, and JitPack are reachable before changing versions.
 

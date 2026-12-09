@@ -1,122 +1,241 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- «Режим авто» (CarModeActivity): the cover, a big play button over it, the time left in the chapter, its progress,
-     and below two half-screen targets, rewind and forward by the seek step. Landscape: layout-land. -->
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- «Режим авто» (CarModeActivity): close, the book's title and the speed (a tap moves to the next one); the cover with
+     a big play button over it; the time left in the chapter; the chapter's and the whole book's progress; previous
+     chapter, the chapter list, next chapter; and two large targets, rewind and forward. Landscape: layout-land. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/carBackground"
-    android:keepScreenOn="true">
+    android:keepScreenOn="true"
+    android:orientation="vertical"
+    android:padding="16dp">
 
-    <ImageButton
-        android:id="@+id/close"
-        android:layout_width="56dp"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:layout_margin="16dp"
-        android:background="@drawable/car_close"
-        android:contentDescription="@string/car_mode_close"
-        android:src="@drawable/ic_close"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:tint="?attr/carForeground" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <!-- as large as fits between the close button and the play button's middle; 2:3 as the app's covers, else the
-         loaded cover's own shape (CarModeActivity.fitCover) -->
-    <com.google.android.material.imageview.ShapeableImageView
-        android:id="@+id/cover"
-        android:layout_width="0dp"
+        <ImageButton
+            android:id="@+id/close"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/car_close"
+            android:contentDescription="@string/car_mode_close"
+            android:src="@drawable/ic_close"
+            app:tint="?attr/carForeground" />
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="?attr/carForeground"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            tools:text="Запад Эдема" />
+
+        <TextView
+            android:id="@+id/speed"
+            android:layout_width="96dp"
+            android:layout_height="56dp"
+            android:background="@drawable/car_speed"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="?attr/carAccent"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            tools:text="2×" />
+    </LinearLayout>
+
+    <!-- the cover as large as fits above the play button's middle; 2:3 as the app's covers, else the loaded cover's
+         own shape (CarModeActivity.fitCover) -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginStart="48dp"
-        android:layout_marginEnd="48dp"
-        android:layout_marginBottom="56dp"
-        android:importantForAccessibility="no"
-        android:scaleType="centerCrop"
-        app:layout_constraintBottom_toBottomOf="@id/play"
-        app:layout_constraintDimensionRatio="2:3"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/close"
-        app:layout_constraintWidth_max="300dp"
-        app:shapeAppearanceOverlay="@style/CarModeCover" />
+        android:layout_weight="1">
 
-    <ImageButton
-        android:id="@+id/play"
-        android:layout_width="112dp"
-        android:layout_height="112dp"
-        android:layout_marginBottom="12dp"
-        android:background="@drawable/car_play"
-        android:contentDescription="@string/play"
-        android:elevation="6dp"
-        android:padding="24dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_play"
-        app:layout_constraintBottom_toTopOf="@id/remaining"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:tint="?attr/carPlayGlyph" />
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/cover"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="@dimen/car_play_half"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            app:layout_constraintBottom_toBottomOf="@id/play"
+            app:layout_constraintDimensionRatio="2:3"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintWidth_max="260dp"
+            app:shapeAppearanceOverlay="@style/CarModeCover" />
+
+        <ImageButton
+            android:id="@+id/play"
+            android:layout_width="@dimen/car_play"
+            android:layout_height="@dimen/car_play"
+            android:background="@drawable/car_play"
+            android:contentDescription="@string/play"
+            android:elevation="6dp"
+            android:padding="36dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_play"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:tint="?attr/carPlayGlyph" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <TextView
         android:id="@+id/remaining"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
+        android:layout_marginTop="6dp"
         android:fontFeatureSettings="tnum"
+        android:gravity="center"
         android:includeFontPadding="false"
         android:textColor="?attr/carForeground"
         android:textSize="44sp"
-        app:layout_constraintBottom_toTopOf="@id/progress"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
         tools:text="−00:04:12" />
+
+    <TextView
+        android:id="@+id/chapterText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="?attr/carForeground"
+        android:textSize="14sp"
+        tools:text="Глава 40 из 63" />
 
     <ProgressBar
         android:id="@+id/progress"
         style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="12dp"
-        android:layout_marginStart="24dp"
-        android:layout_marginEnd="24dp"
-        android:layout_marginBottom="24dp"
+        android:layout_marginTop="6dp"
         android:importantForAccessibility="no"
         android:max="1000"
         android:maxHeight="12dp"
         android:minHeight="12dp"
         android:progressDrawable="@drawable/car_progress"
-        app:layout_constraintBottom_toTopOf="@id/split"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
         tools:progress="700" />
 
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/split"
-        android:layout_width="wrap_content"
+    <TextView
+        android:id="@+id/bookText"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        app:layout_constraintGuide_percent="0.6" />
+        android:layout_marginTop="12dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="?attr/carForeground"
+        android:textSize="14sp"
+        tools:text="Книга: прослушано 30 % · осталось 3 ч. 5 мин." />
+
+    <ProgressBar
+        android:id="@+id/bookProgress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="12dp"
+        android:layout_marginTop="6dp"
+        android:importantForAccessibility="no"
+        android:max="1000"
+        android:maxHeight="12dp"
+        android:minHeight="12dp"
+        android:progressDrawable="@drawable/car_book_progress"
+        tools:progress="300" />
 
     <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:orientation="horizontal"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/split">
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/previous"
+            android:layout_width="88dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/car_button"
+            android:contentDescription="@string/previous"
+            android:padding="18dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_skip_previous"
+            app:tint="?attr/carForeground" />
+
+        <LinearLayout
+            android:id="@+id/chapters"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/car_button"
+            android:clickable="true"
+            android:contentDescription="@string/player_chapters"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:importantForAccessibility="no"
+                android:text="@string/car_mode_chapters"
+                android:textColor="?attr/carForeground"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="8dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_list"
+                app:tint="?attr/carForeground" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/next"
+            android:layout_width="88dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/car_button"
+            android:contentDescription="@string/next"
+            android:padding="18dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_skip_next"
+            app:tint="?attr/carForeground" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/car_seek_zones"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
 
         <FrameLayout
             android:id="@+id/rewind"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:background="@drawable/car_button"
             android:clickable="true"
-            android:focusable="true"
-            android:foreground="@drawable/car_zone">
+            android:focusable="true">
 
             <ImageView
                 android:id="@+id/rewindIcon"
-                android:layout_width="96dp"
-                android:layout_height="96dp"
+                android:layout_width="80dp"
+                android:layout_height="80dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
                 android:scaleType="fitCenter"
@@ -124,26 +243,20 @@
                 tools:src="@drawable/ic_rewind_15" />
         </FrameLayout>
 
-        <View
-            android:layout_width="1dp"
-            android:layout_height="match_parent"
-            android:layout_marginTop="24dp"
-            android:layout_marginBottom="24dp"
-            android:background="?attr/carTrack" />
-
         <FrameLayout
             android:id="@+id/forward"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
+            android:background="@drawable/car_button"
             android:clickable="true"
-            android:focusable="true"
-            android:foreground="@drawable/car_zone">
+            android:focusable="true">
 
             <ImageView
                 android:id="@+id/forwardIcon"
-                android:layout_width="96dp"
-                android:layout_height="96dp"
+                android:layout_width="80dp"
+                android:layout_height="80dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
                 android:scaleType="fitCenter"
@@ -151,4 +264,4 @@
                 tools:src="@drawable/ic_fast_forward_30" />
         </FrameLayout>
     </LinearLayout>
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

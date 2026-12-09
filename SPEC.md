@@ -27,7 +27,7 @@ Details per area: [docs/index/README.md](docs/index/README.md). Authoritative va
 | Language | Java, source level 8 with core-library desugaring; XML layouts. No Kotlin |
 | Build | Gradle wrapper 8.13, Android Gradle Plugin 8.13.2, JDK 17; single module `app` |
 | SDK | min 24, target 34, compile 36; ABIs `arm64-v8a`, `armeabi-v7a`, `x86_64` |
-| Ids | `applicationId com.fanok.books`, namespace `com.fanok.audiobooks` |
+| Ids | `applicationId com.fanok.books` (debug: `com.fanok.books.mod`), namespace `com.fanok.audiobooks` |
 | Playback | Media3 ExoPlayer 1.9 (+ HLS, OkHttp data source), `androidx.media` for the session and browser service |
 | Network | OkHttp 5.3, jsoup 1.21.2 (pages), Glide 5 (list covers), Picasso 2.7 (other images), WebView (browser checks, logins, site scripts) |
 | Data | Room 2.8 (`audioBooksDB`, v21) with RxJava 2 bindings, Gson, SharedPreferences |

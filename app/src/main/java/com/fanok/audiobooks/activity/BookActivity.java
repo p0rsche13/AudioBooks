@@ -193,6 +193,17 @@ public class BookActivity extends MvpAppCompatActivity implements Activity {
     private ProgressBar mPlayerBookProgress;
     private TextView mPlayerBookProgressText;
     private boolean mPlayerBookShown;
+    /**
+     * The portrait player's playing chapter under the cover (layout/player.xml): its name and where the book stands;
+     * a tap shows the chapter list in the cover's place or the cover again. Null in the other layouts, which keep the
+     * list always in view: that absence is how they are told apart.
+     */
+    @Nullable
+    private View mChapterBlock;
+    @Nullable
+    private TextView mChapterName;
+    @Nullable
+    private TextView mChapterLine;
     /** The block's cover was loaded; and the book whose default cover it shows until one is read from its audio. */
     private boolean mPlayerCoverBound;
     @Nullable
@@ -217,6 +228,15 @@ public class BookActivity extends MvpAppCompatActivity implements Activity {
 
     public static String getShowingView() {
         return showingView;
+    }
+
+    /** The book whose screen is to show its chapter list when it next resumes («Главы» in «Режим авто»), or null. */
+    @Nullable
+    private static String sChaptersRequested;
+
+    /** «Режим авто»'s «Главы»: the screen of {@code bookUrl}, when it next resumes, opens its player on the chapters. */
+    public static void requestChapters(@NonNull String bookUrl) {
+        sChaptersRequested = bookUrl;
     }
 
     private static final String ARG_BOOK = "arg_book";
@@ -779,6 +799,15 @@ public class BookActivity extends MvpAppCompatActivity implements Activity {
                 }
             });
             showExpandHint(1);
+            // the portrait player is the screen's main view: a book opens on it, the description under it. Posted, so
+            // the sheet is laid out and opens as a tap would open it (its callbacks set the rest of the screen)
+            if (savedInstanceState == null && mChapterBlock != null) {
+                mPlayer.post(() -> {
+                    if (!isFinishing() && bottomSheetBehavior.getState() == BottomSheetBehavior.STATE_COLLAPSED) {
+                        bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+                    }
+                });
+            }
         }
 
 
@@ -809,7 +838,12 @@ public class BookActivity extends MvpAppCompatActivity implements Activity {
 
         mAudioAdapter = new AudioAdapter();
         mAudioAdapter.setBookUrl(mBookPOJO.getUrl());
-        mAudioAdapter.setListener((view, position) -> mPresenter.onItemSelected(view, position));
+        mAudioAdapter.setListener((view, position) -> {
+            mPresenter.onItemSelected(view, position);
+            if (mChapterBlock != null && !mAudioAdapter.isSelecting()) {
+                showPlayerBook(true); // a chapter was chosen to play: back to the cover, as a music player does
+            }
+        });
         mAudioAdapter.setStatusListener(this::showDownloadStatus);
         mList.setAdapter(mAudioAdapter);
         mLinearLayoutManager = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
@@ -878,6 +912,12 @@ public class BookActivity extends MvpAppCompatActivity implements Activity {
         bindSeek(mRewindLong, false, SeekStep.LONG);
         bindSeek(mForwardLong, true, SeekStep.LONG);
         mSpeed.setOnClickListener(v -> mPresenter.buttonSpeedClick(v));
+        // the portrait player's tool row and «Режим авто»: the toolbar's own items
+        bindMenuAction(R.id.toolTimer, R.id.sleep_timer);
+        bindMenuAction(R.id.toolEqualizer, R.id.equalizer);
+        bindMenuAction(R.id.toolBookmarks, R.id.bookmarks);
+        bindMenuAction(R.id.toolDownload, R.id.download_delete);
+        bindMenuAction(R.id.carModeButton, R.id.car_mode);
         getSystemService(AUDIO_SERVICE);
 
 
@@ -888,6 +928,11 @@ public class BookActivity extends MvpAppCompatActivity implements Activity {
             public void handleOnBackPressed() {
                 if (mAudioAdapter.isSelecting()) {
                     mAudioAdapter.endSelection();
+                    return;
+                }
+                if (mChapterBlock != null && !mPlayerBookShown && bottomSheetBehavior != null
+                        && bottomSheetBehavior.getState() == BottomSheetBehavior.STATE_EXPANDED) {
+                    showPlayerBook(true); // the chapter list closes back to the cover first
                     return;
                 }
                 if (bottomSheetBehavior != null
@@ -927,6 +972,23 @@ public class BookActivity extends MvpAppCompatActivity implements Activity {
         next.setOnClickListener(view -> jumpChapter(view, true));
         bindSeek(rewind, false, step);
         bindSeek(forward, true, step);
+    }
+
+    /**
+     * A button of the portrait player (absent in the other layouts) that does what the toolbar's item {@code itemId}
+     * does, whether the toolbar shows that item or keeps it in the overflow.
+     */
+    private void bindMenuAction(int viewId, int itemId) {
+        View button = findViewById(viewId);
+        if (button == null) {
+            return;
+        }
+        button.setOnClickListener(view -> {
+            MenuItem item = mMenu == null ? null : mMenu.findItem(itemId);
+            if (item != null) {
+                onOptionsItemSelected(item);
+            }
+        });
     }
 
     /** A tap seeks by {@code step} (null: the collapsed player's own, as set), a hold scrubs ({@link SeekHold}). */
@@ -1047,8 +1109,15 @@ public class BookActivity extends MvpAppCompatActivity implements Activity {
         mNameSub = findViewById(R.id.name_sub);
         mPlayerBook = findViewById(R.id.playerBook);
         mCoverToggle = findViewById(R.id.coverToggle);
+        mChapterBlock = findViewById(R.id.chapterBlock);
+        mChapterName = findViewById(R.id.chapterName);
+        mChapterLine = findViewById(R.id.chapterLine);
         if (mNameSub == null || mPlayerBook == null || mCoverToggle == null) {
+            mChapterBlock = null;
             return;
+        }
+        if (mChapterBlock != null) {
+            mChapterBlock.setOnClickListener(view -> showPlayerBook(!mPlayerBookShown));
         }
         View row = (View) mNameSub.getParent().getParent();
         int room = getResources().getDimensionPixelSize(R.dimen.player_row_height) - heightOf(mProgressBar)
@@ -1078,6 +1147,10 @@ public class BookActivity extends MvpAppCompatActivity implements Activity {
             mPlayerBookProgressText.setMaxLines(2); // the narrow block's line wraps
         }
         mCoverToggle.setOnClickListener(view -> {
+            if (mChapterBlock != null) { // the portrait player always opens on its cover; the setting is landscape's
+                showPlayerBook(!mPlayerBookShown);
+                return;
+            }
             pref.edit().putBoolean(PREF_PLAYER_COVER, !mPlayerBookShown).apply();
             // the list gets shorter under the block: the playing chapter, when in view, stays in view
             int playing = mAudioAdapter.getIndexSelected();
@@ -1088,7 +1161,7 @@ public class BookActivity extends MvpAppCompatActivity implements Activity {
                 mList.scrollToPosition(playing);
             }
         });
-        showPlayerBook(pref.getBoolean(PREF_PLAYER_COVER, false));
+        showPlayerBook(mChapterBlock != null || pref.getBoolean(PREF_PLAYER_COVER, false));
         mPlayerTopRow = findViewById(R.id.playerTopRow);
         mPlayerBody = findViewById(R.id.playerBody);
         liftPlayer(0);
@@ -1124,6 +1197,25 @@ public class BookActivity extends MvpAppCompatActivity implements Activity {
     private void showPlayerBook(boolean shown) {
         mPlayerBookShown = shown;
         show(mPlayerBook, shown);
+        if (mChapterBlock != null) {
+            // the portrait player: the cover or the chapters in its place, the toggle showing the other one
+            show(mList, !shown);
+            if (mCoverToggle != null) {
+                mCoverToggle.setImageResource(shown ? R.drawable.ic_list : R.drawable.ic_image_outline);
+                mCoverToggle.setContentDescription(
+                        getString(shown ? R.string.player_chapters : R.string.player_cover_show));
+            }
+            if (!shown) {
+                int playing = mAudioAdapter == null ? -1 : mAudioAdapter.getIndexSelected();
+                if (playing >= 0 && mLinearLayoutManager != null) {
+                    mLinearLayoutManager.scrollToPositionWithOffset(playing, 0);
+                }
+            }
+            if (shown && !mPlayerCoverBound) {
+                bindPlayerCover();
+            }
+            return;
+        }
         if (mCoverToggle != null) {
             if (shown) {
                 mCoverToggle.setColorFilter(
@@ -1187,6 +1279,10 @@ public class BookActivity extends MvpAppCompatActivity implements Activity {
         if (mNameSub != null && !subtitle.contentEquals(mNameSub.getText())) {
             mNameSub.setText(subtitle);
             show(mNameSub, !mShowingCount && mNameSubFits && !subtitle.isEmpty());
+        }
+        if (mChapterLine != null && !subtitle.contentEquals(mChapterLine.getText())) {
+            mChapterLine.setText(subtitle);
+            show(mChapterLine, !subtitle.isEmpty());
         }
         if (mPlayerBookProgress == null) {
             return;
@@ -1458,6 +1554,9 @@ public class BookActivity extends MvpAppCompatActivity implements Activity {
             if (bottomSheetBehavior != null &&
                     bottomSheetBehavior.getState() != BottomSheetBehavior.STATE_EXPANDED) {
                 bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+            }
+            if (mChapterBlock != null && mPlayerBookShown) {
+                showPlayerBook(false); // chapters are chosen in the list, which takes the cover's place
             }
             mAudioAdapter.startSelection();
         }
@@ -2076,6 +2175,9 @@ public class BookActivity extends MvpAppCompatActivity implements Activity {
         if (!mShowingCount) {
             mNameCurent.setText(chapter);
         }
+        if (mChapterName != null) {
+            mChapterName.setText(chapter);
+        }
         if (mCoverPlayer != null) {
             mCoverPlayer.showChapter(chapter);
         }
@@ -2561,6 +2663,16 @@ public class BookActivity extends MvpAppCompatActivity implements Activity {
             bottomSheetBehavior.setState(mPresenter.getState());
         } else {
             bindSelectionBar(true);
+        }
+        if (mBookPOJO.getUrl() != null && mBookPOJO.getUrl().equals(sChaptersRequested)) {
+            sChaptersRequested = null;
+            if (mChapterBlock != null) {
+                showPlayerBook(false);
+                // a sheet not laid out yet opens by itself (onCreate); set now, its callbacks would not run
+                if (bottomSheetBehavior != null && mPlayer.isLaidOut()) {
+                    bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+                }
+            }
         }
     }
 

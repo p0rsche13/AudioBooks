@@ -31,7 +31,7 @@ line as of 8.6.5 — re-grep before relying on it). Class one-liners: [classes.m
 | «Загрузки» | `ClearSavedActivity` | `ClearSavedPresenter` | `activity_clear_saved`, `item_download` |
 | «Настройки» (7 groups), «О программе» | `SettingsFragment`, `AboutFragment`; sync group → `sync.SyncSettingsFragment` | — | `xml/preferences.xml`, `xml/about_preferences.xml`, `xml/sync_preferences.xml` |
 | «Сеть друзей» | `friends.ui.FriendsSection` ([friends.md](friends.md)) | — | `friends_*` |
-| Book screen | `BookActivity` (2.6k lines) | `BookPresenter` | `activity_book` + `player` (each +sw600dp-land, +television); `book_activity_options_menu` |
+| Book screen | `BookActivity` (2.7k lines) | `BookPresenter` | `activity_book` + `player` (each +sw600dp-land, +television; `player` +land); `book_activity_options_menu` |
 | Book tabs | `DescriptionBookFragment`, `ComentsBookFragment`, `SeriesBookFragment`, `OtherArtistFragment`, `OtherSourceFragment`, `FavoritesTabFragment` | `BookDescription`/`BookComents`/`BookSeries`/`OtherArtist`Presenter; last two none | `fragment_book_*` |
 | Search | `SearchableActivity` | `SearchbalePresenter` | `activity_searchable` (+tv), `search_*` |
 | «Таймер сна» | `SleepTimerActivity`; `SleepTimerDialog` on TV | `SleepTimerPresenter` | `activity_sleep_timer`, `dialog_stepper` |
@@ -66,7 +66,13 @@ the service and the dialog).
    first row; `ListFocus.beforeUpdate`/`afterUpdate` wrap each data swap; `TvSeekBar` commits when focus leaves;
    hold play 2.5 s to switch books; `SleepTimerDialog` replaces the activity on TV.
 5. **Folded/open player.** Phone `player.xml` is a `BottomSheet`; sw600dp-land and TV players are side panes with no
-   `*Top` views. «Кнопки плеера»: prefs `seekButtonsPref`, `chapterButtonsPref`, `seek_mode` (smooth/single/double) →
+   `*Top` views. Portrait `layout/player.xml` is a music-player screen: a new book screen opens it (posted
+   `STATE_EXPANDED` in `onCreate`), the description under it; the book's progress, the cover (`playerBook`) that gives
+   way to the chapter list (`chapterBlock` or `coverToggle` → `showPlayerBook`; Back, a chosen chapter → the cover), big
+   seek/play buttons, a tool row (`bindMenuAction`: the toolbar's timer, equalizer, bookmarks, download items; `speed`)
+   and «Режим авто». `layout-land/player.xml` is the older compact player (list beside the block, `PREF_PLAYER_COVER`);
+   no `chapterBlock` tells it apart. «Режим авто»'s «Главы» → `BookActivity.requestChapters` → the playing book's
+   screen opens on its list. «Кнопки плеера»: prefs `seekButtonsPref`, `chapterButtonsPref`, `seek_mode` (smooth/single/double) →
    `bindTopSideButtons`; one of the two checkboxes is always forced on; a tap seeks by a `SeekStep`, a hold scrubs.
    `CoverPlayer` reuses `bindControls`.
 
@@ -82,7 +88,7 @@ the service and the dialog).
 | Preference screens | `xml/preferences.xml` (7 `group_*` screens; keys stay unchanged), `about_preferences.xml`, `sync_preferences.xml` |
 | Menus | `menu/*` (12) |
 | Other xml | `shortcuts.xml` (hardcodes `com.fanok.books` and `FRAGMENT_*` 5 and 8), `searchable.xml`, `automotive_app_desc.xml`, `backup_rules.xml`, `data_extraction_rules.xml`, `network_security_config.xml`, `update_paths.xml`, `pin_entry.xml` |
-| Layout qualifiers | `layout-land` (car mode, description, cover player, equalizer), `layout-sw600dp-land` (book, player, sources panes), `layout-sw720dp-land` (`activity_main`), `layout-television` (13 files) |
+| Layout qualifiers | `layout-land` (car mode, description, cover player, equalizer, player), `layout-sw600dp-land` (book, player, sources panes), `layout-sw720dp-land` (`activity_main`), `layout-television` (13 files) |
 
 View binding is enabled, but 71 layouts opt out (`tools:viewBindingIgnore="true"`) and are used through
 `findViewById` with null checks. **Controls shared by the variants of a layout keep the same id and a compatible

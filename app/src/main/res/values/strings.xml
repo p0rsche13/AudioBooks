@@ -617,6 +617,11 @@
     <string name="car_mode">Режим авто</string>
     <string name="car_mode_close">Закрыть режим авто</string>
     <string name="car_mode_no_book">Режим авто управляет плеером, а в нём пока нет книги</string>
+    <string name="car_mode_chapters">Главы</string>
+    <string name="car_mode_speed">Скорость %1$s, нажмите, чтобы сменить</string>
+    <string name="car_mode_chapter">Глава %1$d из %2$d</string>
+    <string name="car_mode_book">Книга: прослушано %1$d %%</string>
+    <string name="car_mode_book_left">" · осталось %1$s"</string>
     <string name="playback_error_retry">Не удалось загрузить главу. Нажмите «Воспроизвести», чтобы повторить</string>
     <string name="playback_stalled">Нет данных от сети. Воспроизведение продолжится само</string>
     <string name="playback_stalled_title">Загрузка… %1$s</string>
@@ -881,6 +886,9 @@
     <string name="player_cover_show">Показать обложку</string>
     <string name="player_cover_hide">Скрыть обложку</string>
     <string name="player_reader">читает %1$s</string>
+    <string name="player_chapters">Список глав</string>
+    <string name="player_tool_timer">Таймер</string>
+    <string name="player_tool_sound">Звук</string>
     <string name="seek_undo">Вернуться на %1$s · %2$s</string>
     <string name="seek_undo_action">Вернуться</string>
     <string name="seek_undo_chapter">Глава %1$s</string>

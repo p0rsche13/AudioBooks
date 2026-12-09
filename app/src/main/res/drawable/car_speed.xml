@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Режим авто»: the speed button, an outline of the progress colour; a tap moves to the next speed -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?attr/carPress">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="28dp" />
+            <solid android:color="@android:color/transparent" />
+            <stroke
+                android:width="2dp"
+                android:color="?attr/carAccent" />
+        </shape>
+    </item>
+</ripple>

@@ -273,8 +273,9 @@
             tools:progress="30" />
     </LinearLayout>
 
-    <!-- the book's block, when coverToggle shows it, and the chapters: the block above the list, beside it in
-         landscape (BookActivity.setUpPlayerBook) -->
+    <!-- the open player, as a music player: the whole book's progress, then the cover with the book's lines, which
+         gives way to the chapter list (a tap on the chapter below, coverToggle, or choosing chapters); BookActivity
+         .showPlayerBook. Landscape has its own layout (layout-land/player.xml) with the list beside the block -->
     <LinearLayout
         android:id="@+id/playerBody"
         android:layout_width="match_parent"
@@ -282,236 +283,356 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <!-- as tall as its cover: with the progress line's place it takes three chapter rows, unless a large font
-             needs more; the row above leaves the gap over the cover -->
+        <ProgressBar
+            android:id="@+id/playerBookProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/book_time_bar_height"
+            android:layout_marginStart="@dimen/text_margin"
+            android:layout_marginTop="2dp"
+            android:layout_marginEnd="@dimen/text_margin"
+            android:max="1000"
+            android:visibility="gone"
+            tools:progress="300"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/playerBookProgressText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/text_margin"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="@dimen/text_margin"
+            android:ellipsize="end"
+            android:gravity="center_horizontal"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="?attr/subTextColor"
+            android:textSize="@dimen/subTextSize"
+            android:visibility="gone"
+            tools:text="Прослушано 30 % из 4 ч. 25 мин."
+            tools:visibility="visible" />
+
         <LinearLayout
             android:id="@+id/playerBook"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
             android:paddingStart="@dimen/text_margin"
+            android:paddingTop="12dp"
             android:paddingEnd="@dimen/text_margin"
-            android:paddingBottom="6dp"
-            android:visibility="gone"
-            tools:visibility="visible">
+            android:paddingBottom="4dp">
 
+            <!-- as large as the room leaves; the corners are the picture's own (CoverCorners) -->
             <ImageView
                 android:id="@+id/playerCover"
-                android:layout_width="@dimen/player_cover_width"
-                android:layout_height="@dimen/player_cover_height"
-                android:layout_marginEnd="12dp"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
                 android:contentDescription="@string/book_cover"
-                android:scaleType="fitStart" />
+                android:scaleType="fitCenter" />
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/playerBookTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:layout_marginTop="10dp"
+                android:ellipsize="end"
+                android:gravity="center_horizontal"
+                android:includeFontPadding="false"
+                android:maxLines="2"
+                android:textColor="?attr/colorPrimaryText"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                tools:text="Запад Эдема" />
 
-                <TextView
-                    android:id="@+id/playerBookTitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:maxLines="2"
-                    android:textColor="?attr/colorPrimaryText"
-                    android:textSize="@dimen/titleSize"
-                    android:textStyle="bold"
-                    tools:text="На берегу" />
+            <TextView
+                android:id="@+id/playerBookAuthor"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:ellipsize="end"
+                android:gravity="center_horizontal"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="?attr/subTextColor"
+                android:textSize="14sp"
+                tools:text="Гарри Гаррисон" />
 
-                <TextView
-                    android:id="@+id/playerBookAuthor"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:textColor="?attr/subTextColor"
-                    android:textSize="13sp"
-                    tools:text="Невил Шют" />
-
-                <TextView
-                    android:id="@+id/playerBookReader"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:textColor="?attr/subTextColor"
-                    android:textSize="@dimen/subTextSize"
-                    tools:text="читает Имя Чтеца" />
-
-                <ProgressBar
-                    android:id="@+id/playerBookProgress"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/book_time_bar_height"
-                    android:layout_marginTop="6dp"
-                    android:max="1000"
-                    android:visibility="gone"
-                    tools:progress="150"
-                    tools:visibility="visible" />
-
-                <TextView
-                    android:id="@+id/playerBookProgressText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:textColor="?attr/subTextColor"
-                    android:textSize="@dimen/subTextSize"
-                    android:visibility="gone"
-                    tools:text="Прослушано 15 % из 2 ч. 41 мин."
-                    tools:visibility="visible" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/playerBookReader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:gravity="center_horizontal"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="?attr/subTextColor"
+                android:textSize="@dimen/subTextSize"
+                tools:text="читает Сергей Локтионов" />
         </LinearLayout>
 
-        <!-- takes what the block leaves: the height under it, the width beside it -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/list"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- the chapters: previous, the playing one (a tap shows or hides the list), next -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_marginTop="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/text_margin"
+        android:paddingEnd="@dimen/text_margin">
+
+        <ImageButton
+            android:id="@+id/previousBottom"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="?selectableItemBackgroundBorderless"
+            android:contentDescription="@string/previous"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_skip_previous" />
+
+        <LinearLayout
+            android:id="@+id/chapterBlock"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?selectableItemBackground"
+            android:clickable="true"
+            android:contentDescription="@string/player_chapters"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/chapterName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawablePadding="4dp"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:textColor="?attr/colorPrimaryText"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:drawableEndCompat="@drawable/ic_list"
+                app:drawableTint="?attr/colorPrimaryText"
+                tools:text="040-glava38" />
+
+            <TextView
+                android:id="@+id/chapterLine"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:textColor="?attr/subTextColor"
+                android:textSize="@dimen/subTextSize"
+                tools:text="Глава 40 из 63 · осталось 3 ч. 5 мин." />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/nextBottom"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="?selectableItemBackgroundBorderless"
+            android:contentDescription="@string/next"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_skip_next" />
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="@dimen/text_margin"
-        android:paddingTop="@dimen/text_margin"
-        android:paddingEnd="0dp">
+        android:paddingEnd="@dimen/text_margin">
 
         <TextView
             android:id="@+id/timeStart"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="?attr/colorPrimaryText"
-            android:text="@string/time_zero" />
+            android:text="@string/time_zero"
+            android:textColor="?attr/colorPrimaryText" />
 
         <SeekBar
             android:id="@+id/seekBar"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="40dp"
             android:layout_weight="1" />
 
         <TextView
             android:id="@+id/timeEnd"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="?attr/colorPrimaryText"
-            android:text="@string/time_zero" />
+            android:text="@string/time_zero"
+            android:textColor="?attr/colorPrimaryText" />
+    </LinearLayout>
 
-        <!-- the speed as text ("1,5×"), as on the toolbar (BookActivity.bindSpeedButton); opens the speed dialog -->
+    <!-- big targets: the long and the short step back, play, the short and the long step forward ("Кнопки плеера" sets
+         the steps; their icons show them, BookActivity.bindTopSideButtons) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/player_big_play"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp">
+
+        <ImageButton
+            android:id="@+id/rewindLong"
+            android:layout_width="0dp"
+            android:layout_height="72dp"
+            android:layout_weight="1"
+            android:background="?selectableItemBackgroundBorderless"
+            android:contentDescription="@string/rewind_10"
+            android:padding="14dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_rewind_60" />
+
+        <ImageButton
+            android:id="@+id/rewind"
+            android:layout_width="0dp"
+            android:layout_height="72dp"
+            android:layout_weight="1"
+            android:background="?selectableItemBackgroundBorderless"
+            android:contentDescription="@string/rewind_10"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_rewind_30" />
+
+        <ImageButton
+            android:id="@+id/playBottom"
+            android:layout_width="@dimen/player_big_play"
+            android:layout_height="@dimen/player_big_play"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_play_plate"
+            android:contentDescription="@string/play"
+            android:padding="26dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_play"
+            app:tint="?attr/backgraundColor" />
+
+        <ImageButton
+            android:id="@+id/forward"
+            android:layout_width="0dp"
+            android:layout_height="72dp"
+            android:layout_weight="1"
+            android:background="?selectableItemBackgroundBorderless"
+            android:contentDescription="@string/forward_30"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_fast_forward_30" />
+
+        <ImageButton
+            android:id="@+id/forwardLong"
+            android:layout_width="0dp"
+            android:layout_height="72dp"
+            android:layout_weight="1"
+            android:background="?selectableItemBackgroundBorderless"
+            android:contentDescription="@string/forward_30"
+            android:padding="14dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_fast_forward_60" />
+    </LinearLayout>
+
+    <!-- the toolbar's player items at hand: sleep timer, speed ("1,5×", BookActivity.bindSpeedButton), equalizer,
+         bookmarks, download; each does what its toolbar item does (BookActivity.menuAction) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp">
+
+        <TextView
+            android:id="@+id/toolTimer"
+            style="@style/PlayerTool"
+            android:text="@string/player_tool_timer"
+            app:drawableTopCompat="@drawable/ic_timer" />
+
         <TextView
             android:id="@+id/speed"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
             android:background="?selectableItemBackgroundBorderless"
             android:clickable="true"
             android:contentDescription="@string/speed"
             android:focusable="true"
             android:gravity="center"
             android:maxLines="1"
-            android:minWidth="64dp"
-            android:minHeight="24dp"
-            android:paddingStart="@dimen/text_margin"
-            android:paddingEnd="@dimen/text_margin"
-            android:textColor="?attr/colorPrimaryText"
+            android:textColor="?attr/colorAccent"
+            android:textSize="20sp"
             android:textStyle="bold"
-            tools:text="1,5×" />
+            tools:text="2×" />
 
+        <TextView
+            android:id="@+id/toolEqualizer"
+            style="@style/PlayerTool"
+            android:text="@string/player_tool_sound"
+            app:drawableTopCompat="@drawable/ic_equalizer" />
+
+        <TextView
+            android:id="@+id/toolBookmarks"
+            style="@style/PlayerTool"
+            android:text="@string/bookmarks"
+            app:drawableTopCompat="@drawable/ic_bookmark_outline" />
+
+        <TextView
+            android:id="@+id/toolDownload"
+            style="@style/PlayerTool"
+            android:text="@string/dowland"
+            app:drawableTopCompat="@drawable/ic_download" />
     </LinearLayout>
 
-    <!-- the row keeps its height: the play button's plate is taller than the padding leaves and reaches into it -->
+    <!-- «Режим авто», large enough to hit while driving -->
     <LinearLayout
+        android:id="@+id/carModeButton"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/player_row_height"
-        android:clipToPadding="false"
-        android:gravity="center_vertical|center_horizontal"
-        android:orientation="horizontal"
-        android:padding="@dimen/text_margin">
+        android:layout_height="64dp"
+        android:layout_marginStart="@dimen/text_margin"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="@dimen/text_margin"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_car_mode_button"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="horizontal">
 
-        <ImageButton
-            android:id="@+id/rewindLong"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?selectableItemBackgroundBorderless"
-            android:contentDescription="@string/rewind_10"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_rewind_60" />
+        <ImageView
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_marginEnd="12dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_car_mode"
+            app:tint="?attr/colorAccent" />
 
-        <ImageButton
-            android:id="@+id/rewind"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?selectableItemBackgroundBorderless"
-            android:contentDescription="@string/rewind_10"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_rewind_30" />
-
-
-        <ImageButton
-            android:id="@+id/previousBottom"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?selectableItemBackgroundBorderless"
-            android:contentDescription="@string/previous"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_skip_previous" />
-
-        <!-- as wide as before, on its plate (see playTop); the icon as large as its neighbours' glyphs -->
-        <ImageButton
-            android:id="@+id/playBottom"
-            android:layout_width="@dimen/player_play_plate_open"
-            android:layout_height="@dimen/player_play_plate_open"
-            android:background="@drawable/bg_play_plate"
-            android:contentDescription="@string/play"
-            android:padding="10dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_play"
-            app:tint="?attr/backgraundColor" />
-
-        <ImageButton
-            android:id="@+id/nextBottom"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?selectableItemBackgroundBorderless"
-            android:contentDescription="@string/next"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_skip_next" />
-
-        <ImageButton
-            android:id="@+id/forward"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?selectableItemBackgroundBorderless"
-            android:contentDescription="@string/forward_30"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_fast_forward_30" />
-
-        <ImageButton
-            android:id="@+id/forwardLong"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?selectableItemBackgroundBorderless"
-            android:contentDescription="@string/forward_30"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_fast_forward_60" />
-
-
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/car_mode"
+            android:textColor="?attr/colorAccent"
+            android:textSize="18sp"
+            android:textStyle="bold" />
     </LinearLayout>
-
 
 </LinearLayout>
