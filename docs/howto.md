@@ -245,7 +245,7 @@ Two GitHub Actions workflows live in [`.github/workflows/`](../.github/workflows
 
 | Workflow | Runs on | Steps | Output |
 |---|---|---|---|
-| [Build](../.github/workflows/build.yml) | Pushes to `master`, pull requests (documentation-only changes are skipped), manual runs | Unit tests, Android lint, debug APK | Debug APK and test/lint reports as workflow artifacts (14 days) |
+| [Build](../.github/workflows/build.yml) | Pushes to `master`, pull requests (documentation-only changes are skipped), manual runs | Unit tests, Android lint, debug APK | Debug APK and test/lint reports as workflow artifacts (14 days); a failed run's first errors as annotations |
 | [Release](../.github/workflows/release.yml) | Tags `v*`, manual runs | Checks that the tag matches `versionName`, unit tests, signed APK and AAB, signature check, SHA-256 checksums | A GitHub release with `AudioBooks-<version>.apk`, `.aab`, and `SHA256SUMS.txt`; a workflow artifact (90 days) that also contains the R8 mapping |
 
 Both use JDK 17 on `ubuntu-latest` and `gradle/actions/setup-gradle`, which caches dependencies and validates the Gradle wrapper. The Build workflow needs no secrets, so it also runs for pull requests from forks.
