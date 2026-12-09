@@ -978,6 +978,7 @@ public class BookActivity extends MvpAppCompatActivity implements Activity {
      * A button of the portrait player (absent in the other layouts) that does what the toolbar's item {@code itemId}
      * does, whether the toolbar shows that item or keeps it in the overflow.
      */
+    @androidx.annotation.OptIn(markerClass = UnstableApi.class)
     private void bindMenuAction(int viewId, int itemId) {
         View button = findViewById(viewId);
         if (button == null) {
