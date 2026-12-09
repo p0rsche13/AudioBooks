@@ -66,8 +66,9 @@ the service and the dialog).
    first row; `ListFocus.beforeUpdate`/`afterUpdate` wrap each data swap; `TvSeekBar` commits when focus leaves;
    hold play 2.5 s to switch books; `SleepTimerDialog` replaces the activity on TV.
 5. **Folded/open player.** Phone `player.xml` is a `BottomSheet`; sw600dp-land and TV players are side panes with no
-   `*Top` views. Portrait `layout/player.xml` is a music-player screen: a new book screen opens it (posted
-   `STATE_EXPANDED` in `onCreate`), the description under it; the book's progress, the cover (`playerBook`) that gives
+   `*Top` views. Portrait `layout/player.xml` is a music-player screen: the screen of a book heard before opens on it
+   (`listenedBefore`, posted `STATE_EXPANDED` in `onCreate`), a new book on its description under it (`showDescription`:
+   «О книге», a tap on the cover); the book's progress, the cover (`playerBook`) that gives
    way to the chapter list (`chapterBlock` or `coverToggle` → `showPlayerBook`; Back, a chosen chapter → the cover), big
    seek/play buttons, a tool row (`bindMenuAction`: the toolbar's timer, equalizer, bookmarks, download items; `speed`)
    and «Режим авто». `layout-land/player.xml` is the older compact player (list beside the block, `PREF_PLAYER_COVER`);

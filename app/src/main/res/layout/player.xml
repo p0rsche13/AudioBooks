@@ -373,6 +373,25 @@
                 android:textColor="?attr/subTextColor"
                 android:textSize="@dimen/subTextSize"
                 tools:text="читает Сергей Локтионов" />
+
+            <!-- the description, under the folded player; the cover does the same -->
+            <TextView
+                android:id="@+id/playerAbout"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginTop="4dp"
+                android:background="?selectableItemBackground"
+                android:clickable="true"
+                android:drawablePadding="6dp"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="@string/player_about"
+                android:textColor="?attr/colorAccent"
+                android:textSize="14sp"
+                app:drawableStartCompat="@drawable/ic_source_info"
+                app:drawableTint="?attr/colorAccent" />
         </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView

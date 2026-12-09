@@ -801,7 +801,7 @@ public class BookActivity extends MvpAppCompatActivity implements Activity {
             showExpandHint(1);
             // the portrait player is the screen's main view: a book opens on it, the description under it. Posted, so
             // the sheet is laid out and opens as a tap would open it (its callbacks set the rest of the screen)
-            if (savedInstanceState == null && mChapterBlock != null) {
+            if (savedInstanceState == null && mChapterBlock != null && listenedBefore()) {
                 mPlayer.post(() -> {
                     if (!isFinishing() && bottomSheetBehavior.getState() == BottomSheetBehavior.STATE_COLLAPSED) {
                         bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
@@ -975,6 +975,27 @@ public class BookActivity extends MvpAppCompatActivity implements Activity {
     }
 
     /**
+     * The book was heard before (a saved place) or plays now: its screen opens on the portrait player. A book never
+     * started opens on its description, to decide whether to listen.
+     */
+    private boolean listenedBefore() {
+        String url = mBookPOJO.getUrl();
+        return url != null && (url.equals(MediaPlayerService.currentBookUrl())
+                || new StorageUtil(this).loadCheckpoint(url) != null);
+    }
+
+    /** «О книге» or a tap on the portrait player's cover: the player folds over the description's first page. */
+    private void showDescription() {
+        ViewPager2 pager = findViewById(R.id.view_pager);
+        if (pager != null) {
+            pager.setCurrentItem(0, false);
+        }
+        if (bottomSheetBehavior != null) {
+            bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
+        }
+    }
+
+    /**
      * A button of the portrait player (absent in the other layouts) that does what the toolbar's item {@code itemId}
      * does, whether the toolbar shows that item or keeps it in the overflow.
      */
@@ -1119,6 +1140,14 @@ public class BookActivity extends MvpAppCompatActivity implements Activity {
         }
         if (mChapterBlock != null) {
             mChapterBlock.setOnClickListener(view -> showPlayerBook(!mPlayerBookShown));
+            View about = findViewById(R.id.playerAbout);
+            if (about != null) {
+                about.setOnClickListener(view -> showDescription());
+            }
+            View cover = findViewById(R.id.playerCover);
+            if (cover != null) {
+                cover.setOnClickListener(view -> showDescription());
+            }
         }
         View row = (View) mNameSub.getParent().getParent();
         int room = getResources().getDimensionPixelSize(R.dimen.player_row_height) - heightOf(mProgressBar)
