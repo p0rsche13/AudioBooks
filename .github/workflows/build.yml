@@ -40,13 +40,22 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Unit tests
-        run: ./gradlew :app:testDebugUnitTest --console=plain
+        run: set -o pipefail; ./gradlew :app:testDebugUnitTest --console=plain 2>&1 | tee -a build.log
 
       - name: Android lint
-        run: ./gradlew :app:lintDebug --console=plain
+        run: set -o pipefail; ./gradlew :app:lintDebug --console=plain 2>&1 | tee -a build.log
 
       - name: Assemble debug APK
-        run: ./gradlew :app:assembleDebug --console=plain
+        run: set -o pipefail; ./gradlew :app:assembleDebug --console=plain 2>&1 | tee -a build.log
+
+      # the build's errors as annotations, so a failed run says what failed without opening its log
+      - name: Report errors
+        if: ${{ failure() }}
+        run: |
+          { grep -E "\.java:[0-9]+: error:|^e: |AAPT: error" build.log
+            grep -A2 -E " FAILED$" build.log | grep -v "^> Task"
+            grep -A3 "What went wrong" build.log; } | grep -v "^--$" | head -10 \
+            | while IFS= read -r line; do echo "::error::$line"; done || true
 
       - name: Upload test and lint reports
         if: ${{ !cancelled() }}
