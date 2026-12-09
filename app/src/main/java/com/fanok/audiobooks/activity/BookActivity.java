@@ -896,7 +896,15 @@ public class BookActivity extends MvpAppCompatActivity implements Activity {
 
 
         if (mPlayTop != null) {
-            mPlayTop.setOnClickListener(view -> mPresenter.buttomPlayClick(view));
+            mPlayTop.setOnClickListener(view -> {
+                boolean starts = mPlayIcon != R.drawable.ic_pause; // a pause leaves the folded player as it is
+                mPresenter.buttomPlayClick(view);
+                // play pressed on the folded portrait player: the large player opens, as when the book was heard
+                if (starts && mChapterBlock != null && bottomSheetBehavior != null
+                        && bottomSheetBehavior.getState() == BottomSheetBehavior.STATE_COLLAPSED) {
+                    bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+                }
+            });
             new SwitchBookHold().attach(mPlayTop);
         }
         //which of these show, and the step and icons of rewind/forward, follow the settings in onResume

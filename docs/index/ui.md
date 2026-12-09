@@ -68,7 +68,7 @@ the service and the dialog).
 5. **Folded/open player.** Phone `player.xml` is a `BottomSheet`; sw600dp-land and TV players are side panes with no
    `*Top` views. Portrait `layout/player.xml` is a music-player screen: the screen of a book heard before opens on it
    (`listenedBefore`, posted `STATE_EXPANDED` in `onCreate`), a new book on its description under it (`showDescription`:
-   «О книге», a tap on the cover); the book's progress, the cover (`playerBook`) that gives
+   «О книге», a tap on the cover) until play on the folded row opens it; the book's progress, the cover (`playerBook`) that gives
    way to the chapter list (`chapterBlock` or `coverToggle` → `showPlayerBook`; Back, a chosen chapter → the cover), big
    seek/play buttons, a tool row (`bindMenuAction`: the toolbar's timer, equalizer, bookmarks, download items; `speed`)
    and «Режим авто». `layout-land/player.xml` is the older compact player (list beside the block, `PREF_PLAYER_COVER`);
