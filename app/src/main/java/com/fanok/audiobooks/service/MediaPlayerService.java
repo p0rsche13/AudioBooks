@@ -134,6 +134,7 @@ import com.fanok.audiobooks.util.DeletionPlanner;
 import com.fanok.audiobooks.util.DownloadStorageHelper;
 import com.fanok.audiobooks.util.DownloadUtil;
 import com.fanok.audiobooks.util.SeekUndo;
+import com.fanok.audiobooks.util.SpeedSteps;
 import com.squareup.picasso.Picasso;
 import com.squareup.picasso.Target;
 import io.reactivex.android.schedulers.AndroidSchedulers;
@@ -193,6 +194,8 @@ public class MediaPlayerService extends MediaBrowserServiceCompat {
 
     /** The notification's close button: stop, as {@link #ACTION_STOP}, and close every screen of the app. */
     public static final String ACTION_EXIT = "audioBook.ACTION_EXIT";
+    /** The session's speed button (Android Auto): the next of {@link SpeedSteps}. */
+    public static final String ACTION_SPEED = "audioBook.ACTION_SPEED";
 
     /**
      * The service is exported (media browser), so a start command may come from another app: Exit, which closes the
@@ -1163,6 +1166,24 @@ public class MediaPlayerService extends MediaBrowserServiceCompat {
         return chapter.getTimeStart() >= 0 && chapter.getTimeFinish() > chapter.getTimeStart()
                 ? (chapter.getTimeFinish() - chapter.getTimeStart()) * 1000L
                 : SessionExtras.chapterDurationMs(chapter.getTime());
+    }
+
+    private float speedNow() {
+        return player != null ? player.getPlaybackParameters().speed : BookPresenter.getSpeed();
+    }
+
+    /**
+     * Android Auto's speed button: the next of {@link SpeedSteps}, kept as the speed dialog keeps it, so the app's
+     * screens show it too.
+     */
+    private void stepSpeed() {
+        if (player == null) {
+            return;
+        }
+        float speed = SpeedSteps.after(speedNow());
+        storage.storeSpeed(speed);
+        BookPresenter.setSpeedWithoutBroadcast(speed);
+        setSpeed(speed);
     }
 
     /** Changes the speed only; a paused player stays paused. */
@@ -2265,7 +2286,10 @@ public class MediaPlayerService extends MediaBrowserServiceCompat {
                         SeekStep.notificationIcon(this, true))
                 //Android 13+ shows two more custom actions: the five buttons are timer, rewind, play, forward, exit
                 .addCustomAction(ACTION_TIMER, timerLabel(), timerIcon())
-                .addCustomAction(ACTION_EXIT, getString(R.string.exit), R.drawable.ic_notification_close);
+                .addCustomAction(ACTION_EXIT, getString(R.string.exit), R.drawable.ic_notification_close)
+                //past the four the notification shows: Android Auto lists it with the others, showing the speed
+                .addCustomAction(ACTION_SPEED, getString(R.string.speed_step, BookPresenter.speedText(speedNow())),
+                        SpeedSteps.icon(speedNow()));
         int state;
         long position = 0;
         float speed = 0f;
@@ -2841,6 +2865,9 @@ public class MediaPlayerService extends MediaBrowserServiceCompat {
                 break;
             case ACTION_TIMER:
                 toggleSleepTimer();
+                break;
+            case ACTION_SPEED:
+                stepSpeed();
                 break;
             case ACTION_REWIND:
                 seekBy(-SeekStep.SINGLE.millis(MediaPlayerService.this));

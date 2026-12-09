@@ -37,6 +37,7 @@ import com.fanok.audiobooks.pojo.StorageUtil;
 import com.fanok.audiobooks.presenter.BookPresenter;
 import com.fanok.audiobooks.util.BookProgress;
 import com.fanok.audiobooks.util.RemainingTime;
+import com.fanok.audiobooks.util.SpeedSteps;
 import com.fanok.audiobooks.service.MediaPlayerService;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.Picasso;
@@ -47,7 +48,7 @@ import java.util.Objects;
 
 /**
  * «Режим авто»: the player for the road. The book in the player, a big play/pause, the time left in the chapter, the
- * chapter's and the whole book's progress, the speed (a tap moves to the next of {@link #SPEEDS}), previous and next
+ * chapter's and the whole book's progress, the speed (a tap moves to the next of {@link SpeedSteps}), previous and next
  * chapter, the chapter list (the book's screen, opened on it) and two large targets: back 15 s, forward 30 s. It sends
  * the player's own commands and shows what the player broadcasts; the screen stays on while it is shown.
  */
@@ -57,9 +58,6 @@ public class CarModeActivity extends AppCompatActivity {
      * catch a missed phrase, forward more. */
     private static final int BACK_S = 15;
     private static final int FORWARD_S = 30;
-
-    /** The speeds a tap on the speed button goes through, in turn; from a speed between them, to the next above. */
-    static final float[] SPEEDS = {1f, 1.25f, 1.5f, 1.75f, 2f};
 
     private ImageView mCover;
     private ImageButton mPlay;
@@ -202,7 +200,7 @@ public class CarModeActivity extends AppCompatActivity {
     }
 
     /**
-     * The next of {@link #SPEEDS} above the speed now, after the last the first: kept as the speed dialog keeps one,
+     * The next of {@link SpeedSteps} above the speed now, after the last the first: kept as the speed dialog keeps one,
      * and sent to the player.
      */
     private void nextSpeed(@NonNull View tapped) {
@@ -211,7 +209,7 @@ public class CarModeActivity extends AppCompatActivity {
             return;
         }
         tapped.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
-        float speed = speedAfter(BookPresenter.getSpeed());
+        float speed = SpeedSteps.after(BookPresenter.getSpeed());
         BookPresenter.setSpeedWithoutBroadcast(speed);
         new StorageUtil(this).storeSpeed(speed);
         sendBroadcast(new Intent(Broadcast_SET_SPEED).setPackage(getPackageName()).putExtra("speed", speed));
@@ -220,16 +218,6 @@ public class CarModeActivity extends AppCompatActivity {
         if (book != null && book.getUrl() != null) {
             BookProgress.refresh(book.getUrl()); // the time left is at this speed
         }
-    }
-
-    /** The first of {@link #SPEEDS} above {@code speed}; past the last, the first. Pure. */
-    static float speedAfter(float speed) {
-        for (float step : SPEEDS) {
-            if (step > speed + 0.01f) {
-                return step;
-            }
-        }
-        return SPEEDS[0];
     }
 
     private void showSpeed() {

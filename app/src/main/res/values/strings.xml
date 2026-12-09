@@ -888,6 +888,8 @@
     <string name="player_reader">читает %1$s</string>
     <string name="player_chapters">Список глав</string>
     <string name="player_about">О книге</string>
+    <!-- the session's speed button (Android Auto): the speed now; a tap moves to the next -->
+    <string name="speed_step">Скорость %1$s</string>
     <string name="player_tool_timer">Таймер</string>
     <string name="player_tool_sound">Звук</string>
     <string name="seek_undo">Вернуться на %1$s · %2$s</string>

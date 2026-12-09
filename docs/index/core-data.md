@@ -14,7 +14,7 @@ before relying on it). Class one-liners: [classes.md](classes.md). Hub: [README.
 | `model/` | Network models (delegate to `search.Provider` → `source.SourceParser`), DB models (DAO wrappers), pure rules (`ListeningProgress`, `HistoryFilter`, `BookmarkRules`), `BookPages` (shared page cache) |
 | `pojo/` | Gson data carriers (`BookPOJO`, `AudioPOJO`, `BackupPOJO`, …) and `StorageUtil` (facade over the `STORAGE` prefs file) |
 | `room/` | `AppDatabase` (v21, singleton), entities, one DAO per entity |
-| `util/` | Download/export/storage machinery (`DownloadUtil`, `DownloadStorageHelper`, `DeletionPlanner`, `ChapterExtractor`, `FullBodyDataSource`), pure text/time helpers (`ChapterText`, `RemainingTime`, `RussianDates`, `RussianResources`, …) |
+| `util/` | Download/export/storage machinery (`DownloadUtil`, `DownloadStorageHelper`, `DeletionPlanner`, `ChapterExtractor`, `FullBodyDataSource`), pure text/time helpers (`ChapterText`, `RemainingTime`, `SpeedSteps`, `RussianDates`, `RussianResources`, …) |
 
 **Layering.** Activity/Fragment (`@InjectPresenter` + `@ProvidePresenter`; the book travels as JSON,
 `BookPOJO.parceJsonToBookPojo`) → presenter → model interface (`interface_pacatge`) → `model/` implementation, which

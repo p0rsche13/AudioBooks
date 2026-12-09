@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the session's speed button (Android Auto), now 1,5×: the next tap moves to the next speed. Glyphs: DejaVu Sans
+     Condensed Bold, outlined into paths -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/black"
+        android:pathData="M1.04 13.69H2.58V8.83L1 9.19V7.87L2.57 7.51H4.23V13.69H5.77V15.03H1.04ZM7.35 13.08H8.98V14.61L7.87 16.49H6.9L7.35 14.61ZM10.91 7.51H15.25V8.93H12.31V10.1Q12.5 10.04 12.7 10Q12.91 9.97 13.12 9.97Q14.36 9.97 15.05 10.66Q15.74 11.35 15.74 12.57Q15.74 13.79 14.99 14.48Q14.24 15.17 12.91 15.17Q12.33 15.17 11.77 15.05Q11.2 14.92 10.65 14.67V13.15Q11.2 13.5 11.7 13.68Q12.19 13.85 12.63 13.85Q13.26 13.85 13.63 13.51Q13.99 13.16 13.99 12.57Q13.99 11.98 13.63 11.64Q13.26 11.3 12.63 11.3Q12.26 11.3 11.83 11.4Q11.4 11.51 10.91 11.74ZM23 9.61 21.03 11.8 23 13.97 22.24 14.82 20.27 12.64 18.31 14.82 17.54 13.97 19.51 11.8 17.54 9.61 18.31 8.77 20.27 10.95 22.24 8.77Z" />
+</vector>

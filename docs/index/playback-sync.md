@@ -98,6 +98,9 @@ Packages `service/`, `download/`, `broadcasts/`, `sync/`, `update/` under `app/s
 - Logs carry host and status only, never a URL (signed URLs).
 - A place moved by another writer (the sync) is never overwritten; Play adopts it once. A book only loaded paused
   keeps its stored place.
+- Session custom actions, in order: rewind, forward, timer, exit (the four the Android 13+ notification shows), then
+  speed (`ACTION_SPEED`, Android Auto: `stepSpeed` → next of `util/SpeedSteps`, kept like the dialog's; its icon
+  shows the speed).
 - Intentional: the session omits SKIP_TO_NEXT/PREVIOUS so rewind/forward custom actions take those slots; hardware
   PLAY/PAUSE never toggle; only the app's own seek adapters resume after a seek; the early-end reload happens once per
   spot; playback never writes the download cache.
